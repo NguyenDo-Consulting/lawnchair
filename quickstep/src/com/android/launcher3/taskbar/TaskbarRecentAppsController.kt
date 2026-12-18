@@ -12,6 +12,8 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
+ *
+ * Modifications copyright 2026, Nguyen-Do Consulting
  */
 package com.android.launcher3.taskbar
 
@@ -64,8 +66,9 @@ class TaskbarRecentAppsController(
             }
         }
 
+    // LC-Note: ENABLE_TASKBAR_RECENT_TASKS_THROTTLE_BUGFIX was removed in Android 17 (API 37).
     val enableRecentTasksThrottle =
-        if (Utilities.ATLEAST_BAKLAVA_1) {
+        if (Utilities.ATLEAST_BAKLAVA_1 && !Utilities.ATLEAST_CINNAMON_BUN) {
             DesktopExperienceFlags.ENABLE_TASKBAR_RECENT_TASKS_THROTTLE_BUGFIX.isTrue
         } else {
             false

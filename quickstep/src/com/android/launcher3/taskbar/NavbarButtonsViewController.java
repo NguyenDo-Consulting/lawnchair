@@ -12,6 +12,8 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
+ *
+ * Modifications copyright 2026, Nguyen-Do Consulting
  */
 package com.android.launcher3.taskbar;
 
@@ -316,7 +318,14 @@ public class NavbarButtonsViewController implements TaskbarControllers.LoggableT
         mIsImeRenderingNavButtons = mContext.imeDrawsImeNavBar();
         if (!mIsImeRenderingNavButtons) {
             // IME switcher
-            final int switcherResId = Flags.imeSwitcherRevamp()
+            // LC-Note: Platform aconfig Flags class is not exposed at runtime on Android 17.
+            boolean imeSwitcherRevamp = false;
+            try {
+                imeSwitcherRevamp = Flags.imeSwitcherRevamp();
+            } catch (LinkageError ignored) {
+                // Default to false when platform Flags class is unavailable.
+            }
+            final int switcherResId = imeSwitcherRevamp
                     ? com.android.internal.R.drawable.ic_ime_switcher_new
                     : R.drawable.ic_ime_switcher;
             mImeSwitcherButton = addButton(switcherResId, BUTTON_IME_SWITCH,

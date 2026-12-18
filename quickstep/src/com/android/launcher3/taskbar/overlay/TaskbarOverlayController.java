@@ -12,6 +12,8 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
+ *
+ * Modifications copyright 2026, Nguyen-Do Consulting
  */
 package com.android.launcher3.taskbar.overlay;
 
@@ -280,7 +282,11 @@ public final class TaskbarOverlayController {
 //               Log.d(TAG, "setBackgroundBlurRadius: setting early wakeup with token "
 //                                                    + mEarlyWakeupInfo);
                 Trace.instantForTrack(TRACE_TAG_APP, TAG, "notifyRendererForGpuLoadUp");
-                dragLayerViewRoot.notifyRendererForGpuLoadUp("setBackgroundBlurRadius");
+                try {
+                    dragLayerViewRoot.notifyRendererForGpuLoadUp("setBackgroundBlurRadius");
+                } catch (NoSuchMethodError e) {
+                    Log.w(TAG, "GPU load hint is unavailable", e);
+                }
                 try {
 //                    transaction.setEarlyWakeupStart(mEarlyWakeupInfo);
                 } catch (NoSuchMethodError e) {

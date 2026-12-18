@@ -1,5 +1,22 @@
+/*
+ * Modifications copyright 2026, Nguyen-Do Consulting
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package app.lawnchair.util
 
+import androidx.core.text.util.LocalePreferences
 import kotlin.math.roundToInt
 
 class Temperature(val value: Int, val unit: Unit) {
@@ -13,7 +30,7 @@ class Temperature(val value: Int, val unit: Unit) {
 
         Celsius(0f, 100f, "°C"),
         Fahrenheit(32f, 212f, "°F"),
-        Kelvin(273f, 373f, "K"),
+        Kelvin(273.15f, 373.15f, "K"),
         Rakine(491.67f, 671.641f, "°R"),
         Delisle(-100f, 50f, "°D"),
         Newton(0f, 33f, "°N"),
@@ -25,6 +42,15 @@ class Temperature(val value: Int, val unit: Unit) {
     }
 
     companion object {
+
+        // The unit picked in Android's regional preferences (Android 14+), or null
+        // when none was picked, so the source's own unit is kept.
+        fun preferredUnit(): Unit? = when (LocalePreferences.getTemperatureUnit(false)) {
+            LocalePreferences.TemperatureUnit.CELSIUS -> Unit.Celsius
+            LocalePreferences.TemperatureUnit.FAHRENHEIT -> Unit.Fahrenheit
+            LocalePreferences.TemperatureUnit.KELVIN -> Unit.Kelvin
+            else -> null
+        }
 
         // TODO: Use Unit directly after https://github.com/pinterest/ktlint/issues/2353 is fixed.
         @Suppress("RemoveRedundantQualifierName")

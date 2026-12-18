@@ -12,6 +12,8 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
+ *
+ * Modifications copyright 2026, Nguyen-Do Consulting
  */
 
 package com.android.systemui.shared.system;
@@ -46,6 +48,7 @@ import android.view.Display;
 import android.window.TaskSnapshot;
 
 import app.lawnchair.compat.LawnchairQuickstepCompat;
+import app.lawnchair.compat.TaskSnapshotCompat;
 import com.android.internal.app.IVoiceInteractionManagerService;
 import com.android.systemui.shared.recents.model.Task;
 import com.android.systemui.shared.recents.model.ThumbnailData;
@@ -137,7 +140,8 @@ public class ActivityManagerWrapper {
     public @NonNull ThumbnailData getTaskThumbnail(int taskId, boolean isLowResolution) {
         TaskSnapshot snapshot = null;
         try {
-            snapshot = getService().getTaskSnapshot(taskId, isLowResolution);
+            // LC-Note: Android 17 (API 37) moved task snapshot APIs to TaskSnapshotManager.
+            snapshot = TaskSnapshotCompat.getTaskSnapshot(taskId, isLowResolution);
         } catch (RemoteException e) {
             Log.w(TAG, "Failed to retrieve task snapshot", e);
         }
@@ -157,7 +161,8 @@ public class ActivityManagerWrapper {
     public ThumbnailData takeTaskThumbnail(int taskId) {
         TaskSnapshot snapshot = null;
         try {
-            snapshot = getService().takeTaskSnapshot(taskId, /* updateCache= */ true);
+            // LC-Note: Android 17 (API 37) moved task snapshot APIs to TaskSnapshotManager.
+            snapshot = TaskSnapshotCompat.takeTaskSnapshot(taskId, /* updateCache= */ true);
         } catch (RemoteException e) {
             Log.w(TAG, "Failed to take task snapshot", e);
         }

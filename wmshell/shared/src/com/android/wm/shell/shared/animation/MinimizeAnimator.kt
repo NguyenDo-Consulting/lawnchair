@@ -12,6 +12,8 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
+ *
+ * Modifications copyright 2026, Nguyen-Do Consulting
  */
 
 package com.android.wm.shell.shared.animation
@@ -23,7 +25,6 @@ import android.content.Context
 import android.os.Handler
 import android.view.Choreographer
 import android.view.SurfaceControl.Transaction
-import android.window.DesktopExperienceFlags
 import android.window.TransitionInfo.Change
 import com.android.internal.jank.Cuj.CUJ_DESKTOP_MODE_MINIMIZE_WINDOW
 import com.android.internal.jank.InteractionJankMonitor
@@ -41,7 +42,8 @@ object MinimizeAnimator {
             endOffsetYDp = 12f,
             endScale = 0.97f,
             interpolator = Interpolators.STANDARD_ACCELERATE,
-            animBounds = if (DesktopExperienceFlags.ENABLE_MULTIPLE_DESKTOPS_BACKEND.isTrue) {
+            // LC-Ignored: Intentional, all Android desktop flags are disabled
+            animBounds = if (false) {
                 // In some cases, nav-back on the last desktop task may cause it to be reparented
                 // into a fullscreen TDA before being minimized back into a desk by
                 // [DesktopBackNavTransitionObserver]. The minimize animation would then occur when

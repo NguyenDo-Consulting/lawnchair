@@ -12,11 +12,15 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
+ *
+ * Modifications copyright 2026, Nguyen-Do Consulting
  */
 
 package com.android.launcher3.taskbar
 
 import android.content.Context
+import android.os.Build
+import android.util.Log
 import android.util.SparseArray
 import android.view.View
 import android.window.DesktopExperienceFlags
@@ -106,7 +110,12 @@ class PinToTaskbarShortcut<T>(
 
     companion object {
         fun isPinningAppWithContextMenuEnabled(context: TaskbarActivityContext): Boolean =
-            DesktopExperienceFlags.ENABLE_PINNING_APP_WITH_CONTEXT_MENU.isTrue &&
-                context.isTaskbarShowingDesktopTasks
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA && try {
+                DesktopExperienceFlags.ENABLE_PINNING_APP_WITH_CONTEXT_MENU.isTrue
+            } catch (e: NoSuchFieldError) {
+                // LC-Note: Requires Android 16 QPR1, only.
+                Log.w("LC-PinToTaskbarShortcut", "DesktopExperienceFlag for ENABLE_PINNING_APP_WITH_CONTEXT_MENU isn't available", e)
+                false
+            } && context.isTaskbarShowingDesktopTasks
     }
 }

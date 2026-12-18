@@ -12,6 +12,8 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
+ *
+ * Modifications copyright 2026, Nguyen-Do Consulting
  */
 
 package com.android.launcher3.taskbar;
@@ -239,7 +241,14 @@ public class TaskbarNavButtonController implements TaskbarControllers.LoggableTa
                 }
                 return true;
             case BUTTON_IME_SWITCH:
-                if (Flags.imeSwitcherRevamp()) {
+                // LC-Note: Platform aconfig Flags class is not exposed at runtime on Android 17.
+                boolean imeSwitcherRevamp = false;
+                try {
+                    imeSwitcherRevamp = Flags.imeSwitcherRevamp();
+                } catch (LinkageError ignored) {
+                    // Default to false when platform Flags class is unavailable.
+                }
+                if (imeSwitcherRevamp) {
                     logEvent(LAUNCHER_TASKBAR_IME_SWITCHER_BUTTON_LONGPRESS);
                     onImeSwitcherLongPress();
                     view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS,

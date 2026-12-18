@@ -12,6 +12,8 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
+ *
+ * Modifications copyright 2026, Nguyen-Do Consulting
  */
 package com.android.launcher3.uioverrides;
 
@@ -276,7 +278,14 @@ public final class QuickstepWidgetHolder extends LauncherWidgetHolder {
         @Nullable
         @Override
         public AppWidgetEvent collectWidgetEvent() {
-            if (!android.appwidget.flags.Flags.engagementMetrics()) return null;
+            // LC-Note: Platform aconfig Flags class is not exposed at runtime on Android 17.
+            boolean engagementMetrics = false;
+            try {
+                engagementMetrics = android.appwidget.flags.Flags.engagementMetrics();
+            } catch (LinkageError ignored) {
+                // Default to false when platform Flags class is unavailable.
+            }
+            if (!engagementMetrics) return null;
 
             CompletableFuture<AppWidgetEvent> future = new CompletableFuture<>();
             MAIN_EXECUTOR.execute(() -> {

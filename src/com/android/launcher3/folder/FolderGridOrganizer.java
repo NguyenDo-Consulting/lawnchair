@@ -12,6 +12,8 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
+ *
+ * Modifications copyright 2026, Nguyen-Do Consulting
  */
 
 package com.android.launcher3.folder;
@@ -129,6 +131,12 @@ public class FolderGridOrganizer {
                 gridCountX = Math.max(0, gridCountX - 1);
             }
             done = gridCountX == oldCountX && gridCountY == oldCountY;
+        }
+
+        // LC-Note: A single-app folder (app drawer, "Hide single-app folders" off) would be one
+        // cell wide, too narrow to show its title. Keep it as wide as a two-app folder.
+        if (count == 1 && mMaxCountX >= 2) {
+            gridCountX = 2;
         }
 
         mCountX = gridCountX;

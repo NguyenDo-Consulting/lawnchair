@@ -12,6 +12,8 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
+ *
+ * Modifications copyright 2026, Nguyen-Do Consulting
  */
 package com.android.launcher3.uioverrides.states;
 
@@ -21,6 +23,7 @@ import static com.android.launcher3.Flags.enableScalingRevealHomeAnimation;
 import static com.android.launcher3.logging.StatsLogManager.LAUNCHER_STATE_OVERVIEW;
 
 import android.content.Context;
+import android.graphics.Color;
 import android.graphics.Rect;
 import android.os.SystemProperties;
 
@@ -170,10 +173,13 @@ public class OverviewState extends LauncherState {
         // Lawnchair-TODO-Colour: Check overviewScrimForegroundPrimary and overviewScrimForegroundSecondary
         // Lawnchair-TODO-Colour: Move to OverviewScrim
         return new ScrimColors(
-                /* backgroundColor */ Themes.getAttrColor(launcher, ColorTokens.OverviewScrimOverBlur.resolveColor(launcher)),
-                /* foregroundColor */ ColorUtils.compositeColors(
-                Themes.getAttrColor(launcher, R.attr.overviewScrimForegroundPrimary),
-                Themes.getAttrColor(launcher, R.attr.overviewScrimForegroundSecondary)));
+                /* backgroundColor */ ColorTokens.OverviewScrimOverBlur.resolveColor(launcher),
+                /* foregroundColor */ PreferenceManager.getInstance(launcher)
+                        .getRecentsTranslucentBackground().get()
+                        ? Color.TRANSPARENT
+                        : ColorUtils.compositeColors(
+                                Themes.getAttrColor(launcher, R.attr.overviewScrimForegroundPrimary),
+                                Themes.getAttrColor(launcher, R.attr.overviewScrimForegroundSecondary)));
     }
 
     @Override

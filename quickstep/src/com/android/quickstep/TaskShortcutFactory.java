@@ -12,6 +12,8 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
+ *
+ * Modifications copyright 2026, Nguyen-Do Consulting
  */
 
 package com.android.quickstep;
@@ -68,6 +70,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+
+import app.lawnchair.util.TaskUtilLockState;
 
 /**
  * Represents a system shortcut that can be shown for a recent task. Appears as a single entry in
@@ -552,6 +556,10 @@ public interface TaskShortcutFactory {
         @Override
         public List<SystemShortcut> getShortcuts(RecentsViewContainer container,
                 TaskContainer taskContainer) {
+            TaskView taskView = taskContainer.getTaskView();
+            if (TaskUtilLockState.INSTANCE.isTaskViewLocked(taskView.getContext(), taskView)) {
+                return null;
+            }
             return Collections.singletonList(new RemoveTaskSystemShortcut(
                     R.drawable.ic_remove_task_option,
                     R.string.recent_task_option_remove_task, container, taskContainer));

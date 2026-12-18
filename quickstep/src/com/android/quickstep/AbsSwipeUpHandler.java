@@ -12,6 +12,8 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
+ *
+ * Modifications copyright 2026, Nguyen-Do Consulting
  */
 package com.android.quickstep;
 
@@ -1694,7 +1696,7 @@ public abstract class AbsSwipeUpHandler<
             if (Build.VERSION.SDK_INT >= 36 && Build.VERSION.SDK_INT_FULL >= 3600001) {
                 try {
                     enableDesktopWindowingPipCompat = DesktopExperienceFlags.ENABLE_DESKTOP_WINDOWING_PIP.isTrue();
-                } catch (Exception e) {
+                } catch (Exception | LinkageError e) {
                     Log.d("LC-AbsSwipeUpHandler", "Failed to get ENABLE_DESKTOP_WINDOWING_PIP flag, defaulting to false", e);
                 }
             }
@@ -2385,7 +2387,8 @@ public abstract class AbsSwipeUpHandler<
         });
         mTaskAnimationManager.enableLiveTileRestartListener();
 
-        SystemUiProxy.INSTANCE.get(mContext).onOverviewShown(false, TAG);
+        SystemUiProxy.INSTANCE.get(mContext)
+                .onOverviewShown(false, TAG, mGestureState.getDisplayId());
         doLogGesture(RECENTS, mRecentsView.getCurrentPageTaskView());
         reset();
     }

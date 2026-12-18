@@ -1,3 +1,19 @@
+/*
+ * Modifications copyright 2026, Nguyen-Do Consulting
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package com.android.launcher3.folder;
 
 import com.android.launcher3.Flags;
@@ -27,6 +43,16 @@ public class ClippedFolderIconLayoutRule {
     private boolean mIsRtl;
     private float mBaselineIconScale;
     private int mNumFolderColumns;
+    private boolean mCenterSingleItem;
+
+    /**
+     * LC-Note: App drawer folders may hold a single app when "Hide single-app folders" is off;
+     * center it there. Workspace folders keep the AOSP layout, where a lone item sits in the
+     * left slot of the two-item layout (e.g. while a folder is being created).
+     */
+    public void setCenterSingleItem(boolean centerSingleItem) {
+        mCenterSingleItem = centerSingleItem;
+    }
 
     /**
      * initialize the layout rule
@@ -137,6 +163,10 @@ public class ClippedFolderIconLayoutRule {
     }
 
     private void getPosition(int index, int curNumItems, float[] result) {
+        if (mCenterSingleItem && curNumItems == 1) {
+            result[0] = result[1] = mAvailableSpace / 2 - (mIconSize * scaleForItem(1, 0)) / 2;
+            return;
+        }
         // The case of two items is homomorphic to the case of one.
         curNumItems = Math.max(curNumItems, 2);
 

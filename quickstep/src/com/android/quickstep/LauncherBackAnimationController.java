@@ -12,6 +12,8 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
+ *
+ * Modifications copyright 2026, Nguyen-Do Consulting
  */
 
 package com.android.quickstep;
@@ -54,6 +56,8 @@ import android.window.BackMotionEvent;
 import android.window.BackProgressAnimator;
 import android.window.IBackAnimationHandoffHandler;
 import android.window.IOnBackInvokedCallback;
+
+import androidx.annotation.Keep;
 
 import com.android.app.animation.Animations;
 import com.android.app.animation.Interpolators;
@@ -247,6 +251,12 @@ public class LauncherBackAnimationController {
                     });
                 }
             });
+        }
+
+        // LC-Note: Android 17 (API 37) added a boolean parameter to IOnBackInvokedCallback.onBackStarted.
+        @Keep
+        public void onBackStarted(BackMotionEvent backEvent, boolean unused) {
+            onBackStarted(backEvent);
         }
 
         @Override

@@ -12,6 +12,8 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
+ *
+ * Modifications copyright 2026, Nguyen-Do Consulting
  */
 
 package com.android.launcher3.desktop
@@ -19,8 +21,6 @@ package com.android.launcher3.desktop
 import android.app.WindowConfiguration.ACTIVITY_TYPE_STANDARD
 import android.app.WindowConfiguration.WINDOWING_MODE_FREEFORM
 import android.content.Context
-import android.window.DesktopExperienceFlags
-import android.window.DesktopModeFlags
 import android.window.RemoteTransition
 import android.window.TransitionFilter
 import android.window.TransitionFilter.CONTAINER_ORDER_TOP
@@ -77,7 +77,8 @@ class DesktopAppLaunchTransitionManager(
     private fun shouldRegisterTransitions(): Boolean =
         Utilities.ATLEAST_BAKLAVA && // LC-Note: This is only available for Baklava
             DesktopModeStatus.canEnterDesktopMode(context) &&
-            DesktopModeFlags.ENABLE_DESKTOP_APP_LAUNCH_TRANSITIONS_BUGFIX.isTrue
+            // LC-Ignored: Intentional, all Android desktop flags are disabled
+            false
 
     companion object {
         private fun buildAppLaunchFilter(): TransitionFilter {
@@ -87,7 +88,8 @@ class DesktopAppLaunchTransitionManager(
                     mWindowingMode = WINDOWING_MODE_FREEFORM
                     mModes = DesktopAppLaunchTransition.LAUNCH_CHANGE_MODES
                     mMustBeTask = true
-                    if (!DesktopExperienceFlags.ENABLE_DESKTOP_APP_LAUNCH_BUGFIX.isTrue) {
+                    // LC-Ignored: Intentional, all Android desktop flags are disabled
+                    if (!false) {
                         mOrder = CONTAINER_ORDER_TOP
                     }
                 }

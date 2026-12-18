@@ -1,3 +1,19 @@
+/*
+ * Modifications copyright 2026, Nguyen-Do Consulting
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package app.lawnchair.util
 
 import LawnchairLockedStateController
@@ -5,6 +21,8 @@ import android.content.ComponentName
 import android.content.Context
 import android.os.Bundle
 import android.util.Log
+import com.android.quickstep.util.GroupTask
+import com.android.quickstep.views.TaskView
 import com.android.systemui.shared.recents.model.Task
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -56,6 +74,25 @@ object TaskUtilLockState {
             mLockedApps.remove(appStr)
             saveLockedApps(mLockedApps)
         }
+    }
+
+    fun hasLockedTasks(context: Context): Boolean {
+        return LawnchairLockedStateController.initialize(context.applicationContext).hasLockedTasks()
+    }
+
+    fun isTaskLocked(context: Context, task: Task): Boolean {
+        val component = task.key.component ?: return false
+        return LawnchairLockedStateController.initialize(context.applicationContext)
+            .getTaskLockState(component.toShortString(), task.key.userId)
+    }
+
+    fun isGroupTaskLocked(context: Context, groupTask: GroupTask): Boolean {
+        return groupTask.tasks.any { isTaskLocked(context, it) }
+    }
+
+    fun isTaskViewLocked(context: Context, taskView: TaskView): Boolean {
+        val groupTask = taskView.groupTask ?: return false
+        return isGroupTaskLocked(context, groupTask)
     }
 
     fun getTaskLockState(context: Context, componentName: ComponentName, taskKey: Task.TaskKey): Boolean {

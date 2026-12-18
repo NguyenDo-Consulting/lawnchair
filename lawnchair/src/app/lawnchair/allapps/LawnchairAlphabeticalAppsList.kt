@@ -16,10 +16,10 @@
 
 package app.lawnchair.allapps
 
+import android.app.Application
 import android.content.Context
 import android.os.Process
 import android.util.Log
-import androidx.activity.ComponentActivity
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
@@ -30,7 +30,6 @@ import app.lawnchair.data.folder.model.FolderViewModel
 import app.lawnchair.folder.FolderSortMode
 import app.lawnchair.folder.FolderSorter
 import app.lawnchair.folder.FolderUsageStats
-import app.lawnchair.launcher
 import app.lawnchair.preferences.PreferenceManager
 import app.lawnchair.preferences2.PreferenceManager2
 import app.lawnchair.util.categorizeAppsWithSystemAndGoogle
@@ -77,9 +76,7 @@ class LawnchairAlphabeticalAppsList<T> @JvmOverloads constructor(
     // NDShades: drawer sort order, see [DrawerSortMode]
     private var sortMode = DrawerSortMode.ALPHABETICAL
 
-    private val viewModel = FolderViewModel(
-        (context as? ComponentActivity)?.application ?: context.launcher.application,
-    )
+    private val viewModel = FolderViewModel(context.applicationContext as Application)
     private val folderList = mutableListOf<FolderEntry>()
     private val filteredList = mutableListOf<AppInfo>()
 
@@ -94,10 +91,10 @@ class LawnchairAlphabeticalAppsList<T> @JvmOverloads constructor(
 
     init {
         FolderUsageStats.addListener(folderUsageListener) // NDShades: per-folder sorting
-        context.launcher.deviceProfile.inv.addOnChangeListener(this)
-        (context as? LifecycleOwner)?.lifecycle?.addObserver(this)
+        context.deviceProfile.inv.addOnChangeListener(this)
+        context.lifecycle.addObserver(this)
         try {
-            prefs2.hiddenApps.onEach(launchIn = context.launcher.lifecycleScope) {
+            prefs2.hiddenApps.onEach(launchIn = context.lifecycleScope) {
                 hiddenApps = it
                 onAppsUpdated()
             }
@@ -110,7 +107,7 @@ class LawnchairAlphabeticalAppsList<T> @JvmOverloads constructor(
 
     // NDShades: app drawer filters
     private fun observeDrawerFilters() {
-        val scope = context.launcher.lifecycleScope
+        val scope = context.lifecycleScope
         prefs2.drawerFilters.onEach(launchIn = scope) {
             drawerFilters = it
             onAppsUpdated()
@@ -172,12 +169,12 @@ class LawnchairAlphabeticalAppsList<T> @JvmOverloads constructor(
     }
 
     override fun onDestroy(owner: LifecycleOwner) {
-        context.launcher.deviceProfile.inv.removeOnChangeListener(this)
+        context.deviceProfile.inv.removeOnChangeListener(this)
         FolderUsageStats.removeListener(folderUsageListener) // NDShades: per-folder sorting
     }
 
     private fun observeFolders() {
-        viewModel.folders.observeOnce(context as LifecycleOwner) { folders ->
+        viewModel.folders.observeOnce(context) { folders ->
             if (folders != null) {
                 folderList.clear()
                 folderList.addAll(folders)
@@ -239,7 +236,8 @@ class LawnchairAlphabeticalAppsList<T> @JvmOverloads constructor(
                 val resolvedApps = FolderSorter.sort(context, storedOrder, folderEntry.sortMode)
                     ?: storedOrder
 
-                if (resolvedApps.size > 1) {
+                val minFolderSize = if (prefs.hideSingleAppFolders.get()) 2 else 1
+                if (resolvedApps.size >= minFolderSize) {
                     val folderInfo = FolderInfo().apply {
                         id = folderEntry.id
                         title = folderEntry.title

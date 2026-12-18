@@ -1,3 +1,19 @@
+/*
+ * Modifications copyright 2026, Nguyen-Do Consulting
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package app.lawnchair.qsb.providers
 
 import android.content.ActivityNotFoundException
@@ -25,6 +41,7 @@ sealed class QsbSearchProvider(
     val packageName: String,
     val className: String? = null,
     val action: String? = null,
+    val dataUri: String? = null,
     val supportVoiceIntent: Boolean = false,
     val website: String,
     val type: QsbSearchProviderType = QsbSearchProviderType.APP_AND_WEBSITE,
@@ -55,6 +72,9 @@ sealed class QsbSearchProvider(
     fun createSearchIntent() = Intent(action)
         .addFlags(INTENT_FLAGS)
         .apply {
+            if (dataUri != null) {
+                data = Uri.parse(dataUri)
+            }
             if (className != null) {
                 setClassName(packageName, className)
             } else {

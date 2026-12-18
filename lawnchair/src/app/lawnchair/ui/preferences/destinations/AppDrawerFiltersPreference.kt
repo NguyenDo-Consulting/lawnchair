@@ -248,13 +248,11 @@ fun SelectAppsForDrawerFilter(
     val filters = filtersAdapter.state.value
     val filter = filters.firstOrNull { it.id == filterId }
     val apps by appsState()
-    val allFolderPackages by viewModel.allFolderPackages.collectAsStateWithLifecycle()
+    val allFolderItemKeys by viewModel.allFolderItemKeys.collectAsStateWithLifecycle()
     // Apps already in a drawer folder or in another tab count as taken.
-    val takenPackages = remember(allFolderPackages, filters, filterId) {
-        allFolderPackages?.let { folderPackages ->
-            folderPackages + filters.filter { it.id != filterId }
-                .flatMap { it.componentKeys }
-                .map { it.substringBefore("/") }
+    val takenItemKeys = remember(allFolderItemKeys, filters, filterId) {
+        allFolderItemKeys?.let { folderKeys ->
+            folderKeys + filters.filter { it.id != filterId }.flatMap { it.componentKeys }
         }
     }
 
@@ -271,7 +269,7 @@ fun SelectAppsForDrawerFilter(
     SelectAppsForDrawerFolder(
         folderEntry = folderEntry,
         apps = apps,
-        allFolderPackages = takenPackages,
+        allFolderItemKeys = takenItemKeys,
         onUpdate = { _, componentKeys ->
             filtersAdapter.onChange(
                 filtersAdapter.state.value.map {

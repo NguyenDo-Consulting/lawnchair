@@ -12,6 +12,8 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
+ *
+ * Modifications copyright 2026, Nguyen-Do Consulting
  */
 
 package com.android.launcher3.dagger
@@ -23,6 +25,7 @@ import android.util.Log
 import android.view.Display.DEFAULT_DISPLAY
 import android.view.WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
 import android.view.WindowManagerGlobal
+import app.lawnchair.compat.LawnchairDisplaysWithDecorationsRepository
 import com.android.app.displaylib.DefaultDisplayOnlyInstanceRepositoryImpl
 import com.android.app.displaylib.DisplayLibBackground
 import com.android.app.displaylib.DisplayLibComponent
@@ -254,16 +257,35 @@ object DisplayLibModule {
     @Provides
     @LauncherAppSingleton
     fun providesDisplaysWithDecorationsRepository(
-        displayLibComponent: DisplayLibComponent
+        displayLibComponent: DisplayLibComponent,
+        @Background bgApplicationScope: CoroutineScope,
     ): DisplaysWithDecorationsRepository {
+        // LC-Note: displaylib's IDisplayWindowListener lacks Android 17's
+        // onDisplayAnimationsDisabledChanged and crashes Launcher (e.g. on screen recording).
+        if (Utilities.ATLEAST_CINNAMON_BUN) {
+            return LawnchairDisplaysWithDecorationsRepository(
+                checkNotNull(WindowManagerGlobal.getWindowManagerService()),
+                bgApplicationScope,
+                displayLibComponent.displayRepository,
+            )
+        }
         return displayLibComponent.displaysWithDecorationsRepository
     }
 
     @Provides
     @LauncherAppSingleton
     fun providesDisplaysWithDecorationsRepositoryCompat(
-        displayLibComponent: DisplayLibComponent
+        displayLibComponent: DisplayLibComponent,
+        @Background bgApplicationScope: CoroutineScope,
+        displaysWithDecorationsRepository: DisplaysWithDecorationsRepository,
     ): DisplaysWithDecorationsRepositoryCompat {
+        // LC-Note: Wrap the Android 17-safe repository above instead of displaylib's own.
+        if (Utilities.ATLEAST_CINNAMON_BUN) {
+            return DisplaysWithDecorationsRepositoryCompat(
+                bgApplicationScope,
+                displaysWithDecorationsRepository,
+            )
+        }
         return displayLibComponent.displaysWithDecorationsRepositoryCompat
     }
 

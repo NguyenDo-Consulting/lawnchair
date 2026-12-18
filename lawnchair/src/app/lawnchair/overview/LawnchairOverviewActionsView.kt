@@ -1,3 +1,19 @@
+/*
+ * Modifications copyright 2026, Nguyen-Do Consulting
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package app.lawnchair.overview
 
 import android.content.Context
@@ -39,6 +55,7 @@ class LawnchairOverviewActionsView @JvmOverloads constructor(
 
         shareAction.setOnClickListener { mCallbacks?.onShare() }
         lensAction.setOnClickListener { mCallbacks?.onLens() }
+        lockedAction.setOnClickListener { mCallbacks?.onLocked() }
 
         prefs.recentsActionClearAll.subscribeChanges(this, ::updateVisibilities)
         prefs.recentsActionLens.subscribeChanges(this, ::updateVisibilities)
@@ -90,6 +107,12 @@ class LawnchairOverviewActionsView @JvmOverloads constructor(
         return Space(context).apply {
             layoutParams = LinearLayout.LayoutParams(0, 1).apply { weight = 1f }
         }
+    }
+
+    fun updateLockAction(isLocked: Boolean) {
+        lockedAction.setText(if (isLocked) R.string.action_unlock else R.string.action_lock)
+        val iconRes = if (isLocked) R.drawable.ic_unlocked_recents else R.drawable.ic_locked_recents
+        lockedAction.setCompoundDrawablesRelativeWithIntrinsicBounds(iconRes, 0, 0, 0)
     }
 
     override fun setClearAllClickListener(clearAllClickListener: OnClickListener?) {

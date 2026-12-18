@@ -31,4 +31,6 @@
 
     <!-- NDShades: Blur fraction of the app drawer while a folder is open over it, see FolderBlur -->
     <item type="id" name="folder_blur_fraction" />
+
+    <item type="id" name="action_launch_cover_app" />
 </resources>

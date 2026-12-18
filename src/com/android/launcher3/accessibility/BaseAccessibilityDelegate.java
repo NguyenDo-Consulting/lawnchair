@@ -12,6 +12,8 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
+ *
+ * Modifications copyright 2026, Nguyen-Do Consulting
  */
 package com.android.launcher3.accessibility;
 
@@ -25,9 +27,11 @@ import android.view.accessibility.AccessibilityNodeInfo;
 
 import com.android.launcher3.BubbleTextView;
 import com.android.launcher3.DropTarget;
+import com.android.launcher3.Launcher;
 import com.android.launcher3.LauncherSettings;
 import com.android.launcher3.dragndrop.DragController;
 import com.android.launcher3.dragndrop.DragOptions;
+import com.android.launcher3.folder.FolderIcon;
 import com.android.launcher3.model.data.CollectionInfo;
 import com.android.launcher3.model.data.ItemInfo;
 import com.android.launcher3.model.data.LauncherAppWidgetInfo;
@@ -92,6 +96,9 @@ public abstract class BaseAccessibilityDelegate<T extends Context & ActivityCont
         } else if (host instanceof BubbleTextHolder) {
             BubbleTextHolder holder = (BubbleTextHolder) host;
             return holder.getBubbleText() != null && holder.getBubbleText().canShowLongPressPopup();
+        } else if (host instanceof FolderIcon folderIcon) {
+            return mContext instanceof Launcher && (folderIcon.mInfo.id != ItemInfo.NO_ID
+                    || folderIcon.mInfo.container != ItemInfo.NO_ID);
         } else {
             return false;
         }
